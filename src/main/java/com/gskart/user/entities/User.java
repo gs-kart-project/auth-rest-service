@@ -1,5 +1,6 @@
 package com.gskart.user.entities;
 
+import com.gskart.commons.domain.BaseAuditEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +10,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity(name = "users")
-public class User extends BaseEntity{
+public class User extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

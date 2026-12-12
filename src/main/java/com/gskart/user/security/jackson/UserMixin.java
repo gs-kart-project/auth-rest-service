@@ -8,12 +8,10 @@ import com.gskart.user.entities.Role;
 import java.util.Set;
 
 /**
- * Keeps the persisted principal down to what minting a token needs.
+ * UserMixin ensure that the details required for the token alone are stored.
  *
- * The password hash is deliberately dropped: the stored principal is only ever replayed to issue
- * new tokens on refresh, never to re-check a password, so there is no reason to copy the hash into
- * the authorization store. The audit columns are dropped because they carry OffsetDateTime values
- * that would otherwise need polymorphic type handling for no benefit.
+ * Password Hash is ignored on both token issue and refresh.
+ * Audit columns are ignored as those are not required in the token.
  */
 @JsonIgnoreProperties(value = {"id", "createdBy", "createdOn", "modifiedBy", "modifiedOn"},
         ignoreUnknown = true)
@@ -26,10 +24,7 @@ public abstract class UserMixin {
     private String password;
 
     /**
-     * Roles are read off the Authentication's granted authorities instead (see
-     * GskartTokenCustomizer). Serializing them from here would persist Hibernate's PersistentSet
-     * implementation type into the authorization store, which cannot be read back outside a
-     * session.
+     * Roles are read from the Authentication's granted authorities instead (see GskartTokenCustomizer).
      */
     @JsonIgnore
     private Set<Role> roles;

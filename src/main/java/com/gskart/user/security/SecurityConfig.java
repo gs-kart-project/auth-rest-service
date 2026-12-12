@@ -1,5 +1,6 @@
 package com.gskart.user.security;
 
+import com.gskart.commons.security.ResourceServerHttpSecurityCustomizer;
 import com.gskart.user.security.oauth2.PasswordGrantAuthenticationConverter;
 import com.gskart.user.security.oauth2.PasswordGrantAuthenticationProvider;
 import org.springframework.context.annotation.Bean;
@@ -15,16 +16,12 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2Token;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenGenerator;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
@@ -44,8 +41,7 @@ public class SecurityConfig {
     }
 
     /**
-     * The authorization server itself: /oauth2/**, /.well-known/** and the OIDC endpoints. It only
-     * claims the SAS endpoint paths, so everything else falls through to the chains below.
+     * Registers the endpoints for Authorization server and OIDC. The /oauth2/*, /.well-known and /userinfo endpoints are mapped.
      */
     @Bean
     @Order(1)
@@ -58,12 +54,14 @@ public class SecurityConfig {
 
         OAuth2AuthorizationServerConfigurer authorizationServerConfigurer =
                 new OAuth2AuthorizationServerConfigurer();
+
+        // Enables support for Password grant in local / dev environments. (SAS doesn't support password grant).
         PasswordGrantAuthenticationProvider passwordGrantAuthenticationProvider =
                 new PasswordGrantAuthenticationProvider(userDetailsService, bCryptPasswordEncoder,
                         authorizationService, tokenGenerator);
 
-        // Browsers hitting /oauth2/authorize get bounced to the login form; API callers get a 401
-        // instead of a redirect they can't follow.
+        // Browsers calling /oauth2/authorize are presented with a login form.
+        // Calls from other clients (API Clients like curl, postman, etc.) will get 401.
         MediaTypeRequestMatcher htmlRequestMatcher = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
         htmlRequestMatcher.setIgnoredMediaTypes(Set.of(MediaType.ALL));
 
@@ -82,7 +80,7 @@ public class SecurityConfig {
                                 new LoginUrlAuthenticationEntryPoint("/login"), htmlRequestMatcher)
                         .defaultAuthenticationEntryPointFor(
                                 restAuthenticationEntryPoint, AnyRequestMatcher.INSTANCE))
-                // Protects the OIDC /userinfo endpoint, which is bearer-token authenticated.
+                // The OIDC /userinfo endpoint is protected using a bearer-token.
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
 
         return http.build();
@@ -91,30 +89,33 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http,
-                                                      JwtAuthenticationConverter jwtAuthenticationConverter)
+                                                      ResourceServerHttpSecurityCustomizer defaults)
             throws Exception {
         http
                 .securityMatcher("/api/v1/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
-                        "/actuator/**")
-                .cors(Customizer.withDefaults())
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        "/actuator/**");
+        defaults.customize(http);
+        http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .anyRequest().authenticated()
                 )
-                .oauth2ResourceServer(resourceServer -> resourceServer
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
-                        .authenticationEntryPoint(restAuthenticationEntryPoint))
+                .oauth2ResourceServer(
+                        resourceServer -> resourceServer.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(restAuthenticationEntryPoint));
+
+
 
         return http.build();
     }
 
-    /** Session-based form login — what the authorization_code flow redirects to. */
+    /**
+     * Serves session based login form, when /oauth2/authorize doesn't contain the authorization code.
+     * After login, authorization code is returned to the browser. The browser redirects to /oauth2/authorize using the code.
+     */
     @Bean
     @Order(Ordered.LOWEST_PRECEDENCE)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http,
@@ -127,18 +128,6 @@ public class SecurityConfig {
                 .formLogin(Customizer.withDefaults());
 
         return http.build();
-    }
-
-    /** Maps the flat "roles" claim onto authorities, so hasAuthority('Developer') keeps working. */
-    @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        grantedAuthoritiesConverter.setAuthoritiesClaimName("roles");
-        grantedAuthoritiesConverter.setAuthorityPrefix("");
-
-        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
-        return jwtAuthenticationConverter;
     }
 
     @Bean

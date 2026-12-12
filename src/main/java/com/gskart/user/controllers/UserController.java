@@ -9,7 +9,7 @@ import com.gskart.user.exceptions.UserNotFoundException;
 import com.gskart.user.mappers.Mapper;
 import com.gskart.user.services.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -34,6 +34,7 @@ public class UserController {
         this.mapper = mapper;
     }
 
+    @SecurityRequirements
     @Operation(summary = "Register a new user (self-service, always granted the default role)")
     @PostMapping("/users")
     public ResponseEntity<UserDetailsDto> signUp(@Valid @RequestBody SignUpRequest signUpRequest)
@@ -44,7 +45,6 @@ public class UserController {
     }
 
     @Operation(summary = "Get a user by id")
-    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/users/{id}")
     @PreAuthorize("hasAuthority('Developer')")
     public ResponseEntity<UserDetailsDto> getUserById(@PathVariable Long id) throws UserNotFoundException {
@@ -53,7 +53,6 @@ public class UserController {
     }
 
     @Operation(summary = "List users (paginated)")
-    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/users")
     @PreAuthorize("hasAuthority('Developer')")
     public ResponseEntity<Page<UserDetailsDto>> listUsers(Pageable pageable) {
@@ -61,7 +60,6 @@ public class UserController {
     }
 
     @Operation(summary = "Update a user's profile fields")
-    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/users/{id}")
     @PreAuthorize("hasAuthority('Developer')")
     public ResponseEntity<UserDetailsDto> updateUser(@PathVariable Long id,
@@ -72,7 +70,6 @@ public class UserController {
     }
 
     @Operation(summary = "Inactivate a user (soft delete; sets userStatus=DELETED)")
-    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/users/{id}")
     @PreAuthorize("hasAuthority('Developer')")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) throws UserNotFoundException {

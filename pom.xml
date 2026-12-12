@@ -17,6 +17,17 @@
 	<properties>
 		<java.version>25</java.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.gskart</groupId>
+				<artifactId>gskart-commons-bom</artifactId>
+				<version>1.0.0-SNAPSHOT</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 	<!-- Spring framework dependencies -->
 		<dependency>
@@ -82,6 +93,29 @@
 			<artifactId>h2</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!-- Common modules -->
+		<dependency>
+			<groupId>com.gskart</groupId>
+			<artifactId>commons-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.gskart</groupId>
+			<artifactId>commons-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.gskart</groupId>
+			<artifactId>commons-domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.gskart</groupId>
+			<artifactId>commons-logging</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.gskart</groupId>
+			<artifactId>commons-observability</artifactId>
+		</dependency>
+
 
 		<!-- Lombok -->
 		<dependency>

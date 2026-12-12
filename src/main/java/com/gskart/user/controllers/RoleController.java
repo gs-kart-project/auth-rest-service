@@ -8,7 +8,6 @@ import com.gskart.user.exceptions.RoleNotFoundException;
 import com.gskart.user.mappers.Mapper;
 import com.gskart.user.services.IRoleService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +21,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/roles")
 @PreAuthorize("hasAuthority('Developer')")
-@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Roles", description = "Role management")
 public class RoleController {
 

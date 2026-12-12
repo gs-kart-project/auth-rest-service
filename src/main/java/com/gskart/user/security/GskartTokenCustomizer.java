@@ -1,5 +1,6 @@
 package com.gskart.user.security;
 
+import com.gskart.commons.security.ClaimNames;
 import com.gskart.user.security.models.GSKartUserDetails;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,8 +14,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Adds the claims resource servers rely on: the user's email and a flat list of role names
- * ("roles":["Developer","Admin"]), which product/cart map straight onto granted authorities.
+ * Adds the Email and Roles to the token claims before signing it. These are required by the resource servers to map them onto granted authorities.
+ * ("roles":["Developer","Admin"])
  */
 @Component
 public class GskartTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingContext> {
@@ -27,23 +28,19 @@ public class GskartTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
 
         Authentication principal = context.getPrincipal();
         if (!(principal.getPrincipal() instanceof GSKartUserDetails userDetails)) {
-            // Client-only grants carry no user; leave the token with its standard claims.
+            // Client-only grants have no user, so no custom claims to add.
             return;
         }
 
         // Read from the Authentication rather than the user entity: on a refresh the principal has
         // been rehydrated from the authorization store, where the entity's role collection is not
         // persisted (see UserMixin).
-        //
-        // An ArrayList rather than Stream.toList(): these claims are persisted as access-token
-        // metadata, and Spring Security's JSON type allowlist covers ArrayList but not the
-        // List.of-style immutable types.
         List<String> roles = principal.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toCollection(ArrayList::new));
 
         context.getClaims()
-                .claim("email", userDetails.getUserEntity().getEmail())
-                .claim("roles", roles);
+                .claim(ClaimNames.EMAIL, userDetails.getUserEntity().getEmail())
+                .claim(ClaimNames.ROLES, roles);
     }
 }
