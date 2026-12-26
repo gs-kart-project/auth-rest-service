@@ -26,6 +26,8 @@ public class GskartTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
             return;
         }
 
+        context.getJwsHeader().algorithm(AuthorizationServerConfig.SIGNING_ALGORITHM);
+
         Authentication principal = context.getPrincipal();
         if (!(principal.getPrincipal() instanceof GSKartUserDetails userDetails)) {
             // Client-only grants have no user, so no custom claims to add.

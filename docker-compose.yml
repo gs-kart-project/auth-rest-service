@@ -31,6 +31,7 @@ services:
       MYSQL_HOST: mysql
       GSKART_DB_USER: ${GSKART_DB_USER}
       GSKART_DB_PASSWORD: ${GSKART_DB_PASSWORD}
+      GSKART_JWT_KEYSTORE_LOCATION: file:/run/secrets/gskart-jwt-keystore
       GSKART_JWT_KEYSTORE_PASSWORD: ${GSKART_JWT_KEYSTORE_PASSWORD}
       GSKART_ADMIN_PASSWORD_HASH: ${GSKART_ADMIN_PASSWORD_HASH}
       # Username and email are left blank here so that the application.properties contain the default (admin / email) as the single source of truth.
@@ -40,6 +41,8 @@ services:
       # local/dev profile registers the password-grant test client (AuthorizationServerConfig).
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       GSKART_TEST_CLIENT_SECRET: ${GSKART_TEST_CLIENT_SECRET}
+    secrets:
+      - gskart-jwt-keystore
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:4011/actuator/health"]
       interval: 10s
@@ -49,5 +52,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+secrets:
+  gskart-jwt-keystore:
+    file: ${GSKART_JWT_KEYSTORE_FILE:-${HOME}/.gskart/gskart-jwt.p12}
 volumes:
   gskart-mysql-data:

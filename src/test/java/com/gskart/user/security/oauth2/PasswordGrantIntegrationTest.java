@@ -106,7 +106,8 @@ class PasswordGrantIntegrationTest {
         String accessToken = obtainAccessToken();
 
         Jwt jwt = jwtDecoder.decode(accessToken);
-        assertThat(jwt.getHeaders()).containsEntry("kid", "gskart-jwt-key");
+        assertThat(jwt.getHeaders()).containsEntry("kid", "gskart-jwt-es384-2026-12")
+                .containsEntry("alg", "ES384");
     }
 
     @Test

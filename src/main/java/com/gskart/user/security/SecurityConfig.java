@@ -68,7 +68,13 @@ public class SecurityConfig {
         http
                 .securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
                 .with(authorizationServerConfigurer, authorizationServer -> authorizationServer
-                        .oidc(Customizer.withDefaults())
+                        .oidc(oidc -> oidc
+                                .providerConfigurationEndpoint(endpoint -> endpoint
+                                        .providerConfigurationCustomizer(configuration -> configuration
+                                                .idTokenSigningAlgorithms(algorithms -> {
+                                                    algorithms.clear();
+                                                    algorithms.add(AuthorizationServerConfig.SIGNING_ALGORITHM.getName());
+                                                }))))
                         .tokenEndpoint(tokenEndpoint -> tokenEndpoint
                                 .accessTokenRequestConverter(new PasswordGrantAuthenticationConverter())
                                 .authenticationProvider(passwordGrantAuthenticationProvider)))

@@ -115,6 +115,10 @@
 			<groupId>com.gskart</groupId>
 			<artifactId>commons-observability</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>com.gskart</groupId>
+			<artifactId>commons-secrets</artifactId>
+		</dependency>
 
 
 		<!-- Lombok -->

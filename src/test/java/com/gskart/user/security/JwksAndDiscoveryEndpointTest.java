@@ -25,8 +25,8 @@ class JwksAndDiscoveryEndpointTest {
     void jwksEndpointIsPublicAndPublishesTheSigningKey() throws Exception {
         mockMvc.perform(get("/oauth2/jwks"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.keys[0].kty").value("RSA"))
-                .andExpect(jsonPath("$.keys[0].kid").value("gskart-jwt-key"));
+                .andExpect(jsonPath("$.keys[0].kty").value("EC"))
+                .andExpect(jsonPath("$.keys[0].kid").value("gskart-jwt-es384-2026-12"));
     }
 
     /** The private key must never leave the server: no "d" (private exponent) in the JWKS. */

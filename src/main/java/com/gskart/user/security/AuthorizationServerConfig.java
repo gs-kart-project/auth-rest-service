@@ -11,8 +11,9 @@ import com.gskart.user.security.models.GSKartRole;
 import com.gskart.user.security.models.GSKartUserDetails;
 import com.gskart.user.security.oauth2.PasswordGrantAuthenticationToken;
 import com.gskart.user.utils.IGskartKeystore;
+import com.nimbusds.jose.jwk.Curve;
+import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
@@ -29,6 +30,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.oidc.OidcScopes;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
@@ -52,8 +54,8 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
-import java.security.interfaces.RSAPrivateKey;
-import java.security.interfaces.RSAPublicKey;
+import java.security.interfaces.ECPrivateKey;
+import java.security.interfaces.ECPublicKey;
 import java.time.Duration;
 import java.util.List;
 
@@ -66,7 +68,9 @@ import java.util.List;
 public class AuthorizationServerConfig {
 
     /** Published in the JWKS and in every token header, so resource servers can select the key. */
-    public static final String SIGNING_KEY_ID = "gskart-jwt-key";
+    public static final String SIGNING_KEY_ID = "gskart-jwt-es384-2026-12";
+
+    public static final SignatureAlgorithm SIGNING_ALGORITHM = SignatureAlgorithm.ES384;
 
     /** Fixed so authorization rows written by a previous run still resolve after a restart. */
     private static final String PORTAL_CLIENT_ID = "3f1b2c4e-8a5d-4c7b-9e6f-1a2b3c4d5e6f";
@@ -184,8 +188,8 @@ public class AuthorizationServerConfig {
     /** Reuses the existing JKS keypair, so tokens signed before this change still verify. */
     @Bean
     public JWKSource<SecurityContext> jwkSource() throws JwtKeyStoreException {
-        RSAPublicKey publicKey;
-        RSAPrivateKey privateKey;
+        ECPublicKey publicKey;
+        ECPrivateKey privateKey;
         try {
             publicKey = gskartKeystore.readPublicKey();
             privateKey = gskartKeystore.readPrivateKey();
@@ -194,11 +198,11 @@ public class AuthorizationServerConfig {
             throw new JwtKeyStoreException("Unable to build the JWK source from the Gskart keystore.", e);
         }
 
-        RSAKey rsaKey = new RSAKey.Builder(publicKey)
+        ECKey signingKey = new ECKey.Builder(Curve.P_384, publicKey)
                 .privateKey(privateKey)
                 .keyID(SIGNING_KEY_ID)
                 .build();
-        return new ImmutableJWKSet<>(new JWKSet(rsaKey));
+        return new ImmutableJWKSet<>(new JWKSet(signingKey));
     }
 
     @Bean
@@ -223,6 +227,7 @@ public class AuthorizationServerConfig {
                 .accessTokenTimeToLive(Duration.ofMinutes(accessTokenExpiryMinutes))
                 .refreshTokenTimeToLive(Duration.ofDays(refreshTokenExpiryDays))
                 .reuseRefreshTokens(false)
+                .idTokenSignatureAlgorithm(SIGNING_ALGORITHM)
                 .build();
     }
 }

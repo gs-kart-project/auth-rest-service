@@ -3,6 +3,9 @@ target/
 
 # Local secrets
 .env
+*.jks
+*.p12
+!src/test/resources/keys/test-jwt-keystore.p12
 docs/
 
 !.mvn/wrapper/maven-wrapper.jar

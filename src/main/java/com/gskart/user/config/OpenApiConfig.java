@@ -8,6 +8,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(info = @Info(title = "GS Kart Auth Service", version = "v1",
-        description = "OAuth2 Authorization Server + JWT (RS256) identity provider for GS Kart"))
+        description = "OAuth2 Authorization Server + JWT (ES384) identity provider for GS Kart"))
 public class OpenApiConfig {
 }
