@@ -19,7 +19,10 @@ services:
       timeout: 5s
       retries: 5
   auth-service:
-    build: .
+    build:
+      context: .
+      additional_contexts:
+        commons: ../../gskart-commons
     container_name: gskart-auth-service
     restart: unless-stopped
     ports:
