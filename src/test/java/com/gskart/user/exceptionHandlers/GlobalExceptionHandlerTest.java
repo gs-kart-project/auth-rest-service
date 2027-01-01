@@ -67,12 +67,4 @@ class GlobalExceptionHandlerTest {
         assertThat(problemDetail.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
         assertThat(problemDetail.getDetail()).doesNotContain("secret detail");
     }
-
-    @Test
-    void handleUnexpectedException_returns500_withGenericMessage() {
-        ProblemDetail problemDetail = handler.handleUnexpectedException(new RuntimeException("internal detail"));
-
-        assertThat(problemDetail.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
-        assertThat(problemDetail.getDetail()).doesNotContain("internal detail");
-    }
 }

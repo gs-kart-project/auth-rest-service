@@ -1,6 +1,5 @@
 package com.gskart.user.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gskart.user.entities.Role;
 import com.gskart.user.entities.User;
 import com.gskart.user.repositories.RoleRepository;
@@ -15,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
 
@@ -26,9 +26,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * The /api/v1 chain after the switch to bearer tokens. The point of these tests is that the flat
- * "roles" claim still drives @PreAuthorize("hasAuthority('Developer')") — a real token issued by
- * this server must open the same doors the hand-rolled JWT used to.
+ * A token issued by this server must drive @PreAuthorize("hasAuthority('Developer')")
+ * on the /api/v1 chain through its flat roles claim.
  */
 @SpringBootTest
 @ActiveProfiles("dev")
@@ -148,6 +147,6 @@ class ApiSecurityIntegrationTest {
                         .param("password", PASSWORD))
                 .andExpect(status().isOk())
                 .andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString()).get("access_token").asText();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("access_token").asString();
     }
 }

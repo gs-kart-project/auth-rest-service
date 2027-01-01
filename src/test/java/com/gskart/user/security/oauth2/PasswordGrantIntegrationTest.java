@@ -1,7 +1,5 @@
 package com.gskart.user.security.oauth2;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gskart.user.entities.Role;
 import com.gskart.user.entities.User;
 import com.gskart.user.repositories.RoleRepository;
@@ -17,6 +15,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -29,8 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * The password grant is the path curl and the tests use to get a token. These tests pin both that
- * it works for the dedicated test client and that it is unavailable to anyone else.
+ * The password grant is the path curl and the tests use to get a token. 
+ * These tests pin both that it works for the dedicated test client and that it is unavailable to anyone else.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -90,7 +90,7 @@ class PasswordGrantIntegrationTest {
                 .andReturn();
 
         JsonNode response = objectMapper.readTree(result.getResponse().getContentAsString());
-        Jwt accessToken = jwtDecoder.decode(response.get("access_token").asText());
+        Jwt accessToken = jwtDecoder.decode(response.get("access_token").asString());
 
         assertThat(accessToken.getSubject()).isEqualTo(USERNAME);
         assertThat(accessToken.getIssuer()).hasToString("http://localhost:4011");
@@ -134,12 +134,9 @@ class PasswordGrantIntegrationTest {
     }
 
     /**
-     * The point of the whole profile-gated-client design: only the test client holds this grant.
-     * Portal is a public client, so it never authenticates for a password request at all (SAS only
-     * authenticates public clients for authorization_code+PKCE, which supplies a code_verifier) and
-     * the request is rejected before the grant-type check is reached. The grant-type gate that
-     * backs this up for a client that *can* authenticate is covered in
-     * PasswordGrantAuthenticationProviderTest.
+     * Only the test client holds the password grant.
+     * The public portal client is rejected before the grant-type check,
+     * which PasswordGrantAuthenticationProviderTest covers.
      */
     @Test
     void portalClientCannotUseThePasswordGrant() throws Exception {
@@ -181,6 +178,6 @@ class PasswordGrantIntegrationTest {
                         .param("password", PASSWORD))
                 .andExpect(status().isOk())
                 .andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString()).get("access_token").asText();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("access_token").asString();
     }
 }

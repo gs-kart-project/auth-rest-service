@@ -1,7 +1,5 @@
 package com.gskart.user.security.oauth2;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gskart.user.entities.Role;
 import com.gskart.user.entities.User;
 import com.gskart.user.repositories.RoleRepository;
@@ -15,6 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
 
@@ -95,7 +95,7 @@ class RefreshAndRevokeIntegrationTest {
                 .andReturn();
 
         String rotatedRefreshToken = objectMapper.readTree(rotated.getResponse().getContentAsString())
-                .get("refresh_token").asText();
+                .get("refresh_token").asString();
         assertThat(rotatedRefreshToken).isNotEqualTo(refreshToken);
 
         mockMvc.perform(post("/oauth2/token")
@@ -133,6 +133,6 @@ class RefreshAndRevokeIntegrationTest {
                 .andReturn();
 
         JsonNode response = objectMapper.readTree(result.getResponse().getContentAsString());
-        return response.get("refresh_token").asText();
+        return response.get("refresh_token").asString();
     }
 }
